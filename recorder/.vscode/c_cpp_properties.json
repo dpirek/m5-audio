@@ -4,7 +4,7 @@
             "name": "m5stack:esp32:m5stack_stickc",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/tmp/vs-arduino-sketch-glG7iP/VoiceRecorder",
+                "/tmp/vs-arduino-sketch-iWzmhY/VoiceRecorder",
                 "/home/dpirek/.arduino15/packages/m5stack/tools/esp32-libs/3.3.10/qio_qspi/include",
                 "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/cores/esp32",
                 "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/variants/m5stack_stickc",

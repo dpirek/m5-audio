@@ -90,7 +90,7 @@ async function main() {
   if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid upload token');
   const expected = Buffer.from('Bearer ' + token);
   const port = Number(process.env.PORT || 8080);
-  const host = process.env.HOST || '192.168.60.129';
+  const host = process.env.HOST || '0.0.0.0';
   await fs.mkdir(recordings, { recursive: true, mode: 0o700 });
 
   const server = http.createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, (req, res) => {
@@ -117,7 +117,11 @@ async function main() {
       if (!res.headersSent && !res.destroyed) reply(res, 500, 'Could not save recording');
     });
   });
-  server.listen(port, host, () => console.log('Listening at http://%s:%d', host, port));
+  server.on('error', (error) => {
+    console.error('Server error on %s:%d: %s', host, port, error.message);
+    process.exitCode = 1;
+  });
+  server.listen(port, host, () => console.log('Listening on %s:%d', host, server.address().port));
 }
 
 main().catch((error) => {
