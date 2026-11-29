@@ -14,7 +14,7 @@ trap 'rm -r -- "$work_dir"' EXIT
 sketch_dir="$work_dir/VoiceRecorder"
 build_dir="$work_dir/build"
 mkdir -- "$sketch_dir"
-cp -- "$project_dir/VoiceRecorder/VoiceRecorder.ino" "$project_dir/VoiceRecorder/partitions.csv" "$sketch_dir/"
+cp -- "$project_dir/recorder/VoiceRecorder.ino" "$project_dir/recorder/partitions.csv" "$sketch_dir/"
 
 settings=$(python3 - "$project_dir/.env" "$sketch_dir/device_config.h" <<'PY'
 import re
@@ -63,7 +63,7 @@ try:
 except ValueError:
     sys.exit("UPLOAD_SERVER_URL must be a server URL such as http://192.168.60.129:8080.")
 if not re.fullmatch(r"[a-f0-9]{64}", values["UPLOAD_TOKEN"]):
-    sys.exit("UPLOAD_TOKEN must match the token in upload-server/.upload-token.")
+    sys.exit("UPLOAD_TOKEN must match the token in server/.upload-token.")
 values["UPLOAD_SERVER_URL"] = values["UPLOAD_SERVER_URL"].rstrip("/")
 
 # Encode as C++ byte escapes so credentials are never evaluated as shell or C++ code.

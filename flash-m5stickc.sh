@@ -62,6 +62,12 @@ for image in bin bootloader.bin partitions.bin; do
     fi
 done
 
+work_dir=$(mktemp -d)
+trap 'rm -r -- "$work_dir"' EXIT
+sketch_dir="$work_dir/VoiceRecorder"
+mkdir -- "$sketch_dir"
+cp -- "$project_dir/recorder/VoiceRecorder.ino" "$sketch_dir/"
+
 printf 'Uploading existing VoiceRecorder firmware on %s\n' "$port"
-exec "$cli" upload --verify --fqbn m5stack:esp32:m5stack_stickc_plus2 \
-    --port "$port" --input-dir "$artifacts" "$project_dir/VoiceRecorder"
+"$cli" upload --verify --fqbn m5stack:esp32:m5stack_stickc_plus2 \
+    --port "$port" --input-dir "$artifacts" "$sketch_dir"
