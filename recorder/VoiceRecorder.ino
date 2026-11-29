@@ -2,14 +2,12 @@
 #include <LittleFS.h>
 #include <M5Unified.h>
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
 #include <atomic>
 #include <cerrno>
 #include <dirent.h>
 #include <esp_partition.h>
 #include <fcntl.h>
 #include <sys/stat.h>
-#include <time.h>
 #include <unistd.h>
 
 #include "device_config.h"
@@ -88,19 +86,6 @@ bool findPendingClip(char (&name)[24]) {
   return name[0] != '\0';
 }
 
-bool beginUploadRequest(HTTPClient& http, WiFiClient& plain, WiFiClientSecure& secure,
-                        const String& url) {
-  if (uploadCaPem[0] == '\0') {
-    return http.begin(plain, url);
-  }
-  // Certificate validity checks need a synchronized clock.
-  if (time(nullptr) < 1700000000) {
-    return false;
-  }
-  secure.setCACert(uploadCaPem);
-  return http.begin(secure, url);
-}
-
 bool sendClip(const char* name) {
   File clip = LittleFS.open(String("/") + name, FILE_READ);
   if (!clip) {
@@ -112,13 +97,12 @@ bool sendClip(const char* name) {
   const String url = String(uploadServer) + "/recordings/" + deviceId + "-" + name;
 
   WiFiClient connection;
-  WiFiClientSecure secure;
   HTTPClient http;
-  if (!beginUploadRequest(http, connection, secure, url)) {
+  if (!http.begin(connection, url)) {
     return false;
   }
   http.setConnectTimeout(3500);
-  http.setTimeout(uploadCaPem[0] ? 30000 : 6500);
+  http.setTimeout(6500);
   const char* savedHeader = "X-Recording-Saved";
   http.collectHeaders(&savedHeader, 1);
   http.addHeader("Content-Type", "audio/wav");
@@ -142,18 +126,12 @@ bool sendClip(const char* name) {
 
 void uploadPendingClips(void*) {
   bool serverChecked = false;
-  bool clockSyncStarted = false;
   for (;;) {
     if (WiFi.status() == WL_CONNECTED) {
-      if (uploadCaPem[0] && !clockSyncStarted) {
-        configTime(0, 0, "pool.ntp.org", "time.google.com");
-        clockSyncStarted = true;
-      }
       if (!serverChecked) {
         WiFiClient connection;
-        WiFiClientSecure secure;
         HTTPClient http;
-        if (beginUploadRequest(http, connection, secure, String(uploadServer) + "/health")) {
+        if (http.begin(connection, String(uploadServer) + "/health")) {
           http.setConnectTimeout(3500);
           http.setTimeout(5000);
           const int result = http.GET();
