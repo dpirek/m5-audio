@@ -5,11 +5,14 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { put } from '@vercel/blob';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
+const onVercel = process.env.VERCEL === '1';
 const recordings = path.join(directory, 'recordings');
-const maxBytes = 5 * 1024 * 1024;
+const maxBytes = (onVercel ? 4 : 5) * 1024 * 1024;
 
 function validWav(header, size) {
   return header.toString('ascii', 0, 4) === 'RIFF'
@@ -33,7 +36,7 @@ function reply(res, status, message, headers = {}) {
 }
 
 async function upload(req, res, name, length) {
-  const temporary = path.join(recordings, '.' + randomUUID() + '.part');
+  const temporary = path.join(onVercel ? tmpdir() : recordings, '.' + randomUUID() + '.part');
   const hash = createHash('sha256');
   let size = 0;
   try {
@@ -56,12 +59,23 @@ async function upload(req, res, name, length) {
       if (size !== length || bytesRead !== header.length || !validWav(header, size)) {
         return reply(res, 422, 'Invalid recorder WAV');
       }
-      await file.sync();
+      if (!onVercel) await file.sync();
     } finally {
       await file.close();
     }
 
     const finalName = name.slice(0, -4) + '-' + hash.digest('hex') + '.wav';
+    if (onVercel) {
+      await put('recordings/' + finalName, await fs.readFile(temporary), {
+        access: 'private',
+        contentType: 'audio/wav',
+        // Retries write identical bytes to the same content-addressed pathname.
+        allowOverwrite: true,
+      });
+      console.log('Saved %s (%d bytes)', finalName, size);
+      return reply(res, 200, 'Recording saved', { 'X-Recording-Saved': '1' });
+    }
+
     const destination = path.join(recordings, finalName);
     let status = 201;
     try {
@@ -86,12 +100,16 @@ async function upload(req, res, name, length) {
 }
 
 async function main() {
-  const token = (await fs.readFile(path.join(directory, '.upload-token'), 'utf8')).trim();
-  if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid upload token');
+  const token = (process.env.UPLOAD_TOKEN
+    ?? (onVercel ? '' : await fs.readFile(path.join(directory, '.upload-token'), 'utf8'))).trim();
+  if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Set UPLOAD_TOKEN to 64 lowercase hex digits');
+  if (onVercel && !process.env.BLOB_READ_WRITE_TOKEN) {
+    throw new Error('Connect a private Vercel Blob store and set BLOB_READ_WRITE_TOKEN');
+  }
   const expected = Buffer.from('Bearer ' + token);
   const port = Number(process.env.PORT || 8080);
   const host = process.env.HOST || '0.0.0.0';
-  await fs.mkdir(recordings, { recursive: true, mode: 0o700 });
+  if (!onVercel) await fs.mkdir(recordings, { recursive: true, mode: 0o700 });
 
   const server = http.createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, (req, res) => {
     if (req.method === 'GET' && req.url === '/health') {

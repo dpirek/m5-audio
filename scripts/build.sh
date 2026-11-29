@@ -55,22 +55,36 @@ if "WIFI_PASSWORD" not in values:
 
 try:
     url = urlsplit(values["UPLOAD_SERVER_URL"])
-    if (url.scheme != "http" or not url.hostname
+    if (url.scheme not in ("http", "https") or not url.hostname
             or url.username is not None or url.path not in ("", "/")
             or url.query or url.fragment
             or url.port == 0 or any(char.isspace() for char in values["UPLOAD_SERVER_URL"])):
         raise ValueError
 except ValueError:
-    sys.exit("UPLOAD_SERVER_URL must be a server URL such as http://192.168.60.129:8080.")
+    sys.exit("UPLOAD_SERVER_URL must be an HTTP or HTTPS server URL without a path.")
 if not re.fullmatch(r"[a-f0-9]{64}", values["UPLOAD_TOKEN"]):
-    sys.exit("UPLOAD_TOKEN must match the token in server/.upload-token.")
+    sys.exit("UPLOAD_TOKEN must be 64 lowercase hex digits matching the server token.")
 values["UPLOAD_SERVER_URL"] = values["UPLOAD_SERVER_URL"].rstrip("/")
+
+ca_pem = ""
+if url.scheme == "https":
+    ca_file = values.get("UPLOAD_CA_FILE")
+    if not ca_file:
+        sys.exit("Set UPLOAD_CA_FILE to a PEM file containing the HTTPS server's trusted root CA.")
+    try:
+        ca_pem = (env_file.parent / ca_file).read_text(encoding="ascii")
+    except (OSError, UnicodeError):
+        sys.exit("Could not read UPLOAD_CA_FILE as ASCII PEM.")
+    if "-----BEGIN CERTIFICATE-----" not in ca_pem or "-----END CERTIFICATE-----" not in ca_pem:
+        sys.exit("UPLOAD_CA_FILE must contain a PEM certificate.")
 
 # Encode as C++ byte escapes so credentials are never evaluated as shell or C++ code.
 with header_file.open("w", encoding="ascii") as header:
     header.write("#pragma once\n")
-    for key, name in firmware_keys.items():
-        quoted = "".join(f"\\{byte:03o}" for byte in values[key].encode("utf-8"))
+    settings = {name: values[key] for key, name in firmware_keys.items()}
+    settings["uploadCaPem"] = ca_pem
+    for name, value in settings.items():
+        quoted = "".join(f"\\{byte:03o}" for byte in value.encode("utf-8"))
         header.write(f'constexpr char {name}[] = "{quoted}";\n')
 print(values["FQBN"])
 print(values["SERIAL_PORT"])

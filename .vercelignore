@@ -1,0 +1,6 @@
+/.env
+/.upload-token
+/.build/
+/recordings/
+/recorder/
+/scripts/

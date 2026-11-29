@@ -1,2 +1,6 @@
 /.upload-token
 /recordings/
+/.env
+/.build/
+/.vercel/
+/node_modules/
