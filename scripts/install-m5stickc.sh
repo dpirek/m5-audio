@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if (( EUID != 0 )) || [[ -z ${SUDO_USER:-} || $SUDO_USER == root ]]; then
-    printf 'Run this from your regular user account with sudo ./install-m5stickc.sh\n' >&2
+    printf 'Run this from your regular user account with sudo %q\n' "$0" >&2
     exit 1
 fi
 

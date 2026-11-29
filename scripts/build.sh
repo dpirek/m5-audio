@@ -8,7 +8,7 @@ if (( $# > 1 )) || [[ -n $mode && $mode != --deploy ]]; then
     exit 2
 fi
 
-project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 work_dir=$(mktemp -d)
 trap 'rm -r -- "$work_dir"' EXIT
 sketch_dir="$work_dir/VoiceRecorder"

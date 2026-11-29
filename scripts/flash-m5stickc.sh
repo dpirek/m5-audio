@@ -6,7 +6,7 @@ if (( $# > 1 )); then
     exit 2
 fi
 
-project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 if cli=$(type -P arduino-cli); then
     :
 elif [[ -x ${HOME:-}/.local/bin/arduino-cli ]]; then
@@ -57,7 +57,7 @@ fi
 artifacts="$project_dir/.build/VoiceRecorder"
 for image in bin bootloader.bin partitions.bin; do
     if [[ ! -s $artifacts/VoiceRecorder.ino.$image ]]; then
-        printf 'Missing firmware file %s. Run ./build.sh first.\n' "VoiceRecorder.ino.$image" >&2
+        printf 'Missing firmware file %s. Run %q first.\n' "VoiceRecorder.ino.$image" "$project_dir/scripts/build.sh" >&2
         exit 1
     fi
 done
