@@ -1,0 +1,47 @@
+{
+    "configurations": [
+        {
+            "name": "m5stack:esp32:m5stack_stickc",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "/tmp/vs-arduino-sketch-glG7iP/VoiceRecorder",
+                "/home/dpirek/.arduino15/packages/m5stack/tools/esp32-libs/3.3.10/qio_qspi/include",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/cores/esp32",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/variants/m5stack_stickc",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/libraries/HTTPClient/src",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/libraries/Network/src",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/libraries/NetworkClientSecure/src",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/libraries/LittleFS/src",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/libraries/FS/src",
+                "/home/dpirek/Arduino/libraries/M5Unified/src",
+                "/home/dpirek/Arduino/libraries/M5GFX/src",
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/libraries/WiFi/src",
+                "/home/dpirek/.arduino15/packages/m5stack/tools/esp-x32/2601/xtensa-esp32-elf/include"
+            ],
+            "forcedInclude": [
+                "/home/dpirek/.arduino15/packages/m5stack/hardware/esp32/3.3.10/cores/esp32/Arduino.h"
+            ],
+            "defines": [
+                "F_CPU=240000000L",
+                "ARDUINO=10607",
+                "ARDUINO_M5STACK_STICKC",
+                "ARDUINO_ARCH_ESP32",
+                "ARDUINO_BOARD=\"M5STACK_STICKC\"",
+                "ARDUINO_VARIANT=\"m5stack_stickc\"",
+                "ARDUINO_PARTITION_huge_app",
+                "ARDUINO_HOST_OS=\"linux\"",
+                "ARDUINO_FQBN=\"m5stack:esp32:m5stack_stickc\"",
+                "ESP32=ESP32",
+                "CORE_DEBUG_LEVEL=0",
+                "ARDUINO_RUNNING_CORE=1",
+                "ARDUINO_EVENT_RUNNING_CORE=1",
+                "ARDUINO_USB_CDC_ON_BOOT=0"
+            ],
+            "compilerPath": "/home/dpirek/.arduino15/packages/m5stack/tools/esp-x32/2601/bin/xtensa-esp32-elf-g++",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-x64"
+        }
+    ],
+    "version": 4
+}
